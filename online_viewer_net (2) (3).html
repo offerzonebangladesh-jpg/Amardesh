@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ডিজিটাল সেবা পোর্টাল (Amardesh)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+        }
+        .service-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="bg-[#006a4e] text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-2 rounded-full w-10 h-10 flex items-center justify-center text-[#006a4e] font-bold">
+                    ই-প
+                </div>
+                <span class="text-xl font-bold tracking-wide">ডিজিটাল সেবা পোর্টাল</span>
+            </div>
+            <span class="text-xs bg-[#f4a100] text-white px-2 py-1 rounded-md font-semibold">
+                <i class="fa-brands fa-github"></i> GitHub Cloud
+            </span>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8">
+        
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-800 border-b-2 border-[#006a4e] pb-2 inline-block">
+                <i class="fa-solid fa-layer-group text-[#006a4e] mr-2"></i>অনлайн সেবাসমূহ
+            </h1>
+        </div>
+
+        <div id="servicesGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="col-span-full text-center py-10">
+                <p class="text-gray-500 mt-2">গিটহাব ক্লাউড থেকে সেবাসমূহ লোড হচ্ছে...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="htmlModal" class="fixed inset-0 bg-black bg-opacity-60 hidden z-50 flex flex-col">
+        <div class="bg-white p-4 flex justify-between items-center shadow-md">
+            <h3 id="modalTitle" class="text-xl font-bold text-gray-800">সেবা ভিউয়ার</h3>
+            <button onclick="closeHtmlModal()" class="bg-red-500 text-white px-4 py-1.5 rounded-lg hover:bg-red-600 font-bold">
+                <i class="fa-solid fa-xmark mr-1"></i> বন্ধ করুন
+            </button>
+        </div>
+        <div class="flex-grow bg-white">
+            <iframe id="modalIframe" class="w-full h-full border-none"></iframe>
+        </div>
+    </div>
+
+
+    <script>
+        // আপনার দেওয়া তথ্য অনুযায়ী গিটহাব কনফিগ সেট করা হয়েছে
+        const GITHUB_USERNAME = "offerzonebangladesh-jpg"; 
+        const REPO_NAME = "Amardesh";       
+        const FOLDER_NAME = "services"; // গিটহাবে এই নামের ফোল্ডারে সব ফাইল থাকবে
+        
+        const servicesGrid = document.getElementById('servicesGrid');
+
+        // গিটহাব API থেকে ফাইলের লিস্ট নিয়ে আসা
+        async function fetchGitHubServices() {
+            const apiUrl = `https://api.github.com/repos/${GITHUB_USERNAME}/${REPO_NAME}/contents/${FOLDER_NAME}`;
+            
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error("ফাইল লোড করতে ব্যর্থ!");
+                
+                const files = await response.json();
+                
+                // শুধুমাত্র .html ফাইলগুলো ফিল্টার করা
+                const htmlFiles = files.filter(file => file.name.endsWith('.html'));
+                
+                renderServices(htmlFiles);
+            } catch (error) {
+                console.error(error);
+                servicesGrid.innerHTML = `
+                    <div class="col-span-full text-center py-10 bg-gray-50 rounded-xl p-4 border border-gray-200">
+                        <p class="text-[#006a4e] font-semibold">কোনো সেবা পাওয়া যায়নি</p>
+                        <p class="text-xs text-gray-500 mt-2">গিটহাবের 'Amardesh' রেপোজিটরির ভেতরে 'services' নামে একটি ফোল্ডার তৈরি করে আপনার .html ফাইল ও ছবি আপলোড করুন।</p>
+                    </div>
+                `;
+            }
+        }
+
+        // স্ক্রিনে সার্ভিস কার্ডগুলো সাজানো
+        function renderServices(htmlFiles) {
+            servicesGrid.innerHTML = '';
+            
+            if (htmlFiles.length === 0) {
+                servicesGrid.innerHTML = `<p class="text-center text-gray-500 py-8 col-span-full">গিটহাবের '${FOLDER_NAME}' ফোল্ডারে কোনো .html ফাইল পাওয়া যায়নি।</p>`;
+                return;
+            }
+
+            htmlFiles.forEach((file) => {
+                // ফাইলের নাম থেকে এক্সটেনশন বাদ দিয়ে সুন্দর নাম তৈরি
+                const cleanName = file.name.replace('.html', '').replace(/[-_]/g, ' ');
+                
+                // ইমেজ লিঙ্ক তৈরি
+                const imageName = file.name.replace('.html', '.png'); 
+                const imageUrl = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${REPO_NAME}/main/${FOLDER_NAME}/${imageName}`;
+                
+                // jsDelivr CDN লিংক (Iframe এ স্মুথলি রান করার জন্য)
+                const liveFileUrl = `https://cdn.jsdelivr.net/gh/${GITHUB_USERNAME}/${REPO_NAME}@main/${FOLDER_NAME}/${file.name}`;
+
+                const card = document.createElement('div');
+                card.className = "service-card bg-[#006a4e] text-white rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer shadow-md min-h-[170px]";
+                
+                card.onclick = () => openService(cleanName, liveFileUrl);
+
+                card.innerHTML = `
+                    <div class="flex flex-col items-center justify-center space-y-3 w-full">
+                        <img src="${imageUrl}" alt="${cleanName}" class="w-14 h-14 object-contain rounded-full bg-white p-1" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1041/1041916.png'">
+                        <h3 class="text-lg font-bold capitalize leading-snug tracking-wide">${cleanName}</h3>
+                    </div>
+                `;
+
+                servicesGrid.appendChild(card);
+            });
+        }
+
+        // মডালে HTML ফাইল ওপেন করা
+        function openService(name, url) {
+            document.getElementById('modalTitle').innerText = name;
+            document.getElementById('htmlModal').classList.remove('hidden');
+            document.getElementById('modalIframe').src = url;
+        }
+
+        function closeHtmlModal() {
+            document.getElementById('htmlModal').classList.add('hidden');
+            document.getElementById('modalIframe').src = "about:blank";
+        }
+
+        // গিটহাব থেকে ডাটা লোড শুরু
+        fetchGitHubServices();
+    </script>
+</body>
+</html>
